@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>MJED OCTI – Performans Raporu</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:radial-gradient(circle at top,#101828,#020617);
+      color:#e5e7eb;
+      min-height:100vh;
+      padding:16px;
+    }
+    .app-shell{max-width:1200px;margin:0 auto;}
+    header{
+      display:flex;flex-wrap:wrap;justify-content:space-between;
+      gap:10px;align-items:center;margin-bottom:12px;
+    }
+    .logo{font-size:26px;font-weight:800;letter-spacing:2px;}
+    .logo span{color:#22c55e;}
+    .subheader{font-size:13px;opacity:0.85;line-height:1.3;}
+    .tag{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:4px 10px;border-radius:999px;
+      background:rgba(34,197,94,0.15);color:#bbf7d0;font-size:11px;
+    }
+    .layout{display:grid;grid-template-columns:minmax(0,0.42fr) minmax(0,0.58fr);gap:16px;}
+    @media(max-width:900px){.layout{grid-template-columns:1fr;}}
+    .panel{
+      background:rgba(15,23,42,0.9);
+      border-radius:16px;
+      padding:14px;
+      box-shadow:0 18px 35px rgba(0,0,0,0.35);
+      border:1px solid rgba(148,163,184,0.18);
+    }
+    .panel-title{
+      font-size:15px;margin-bottom:10px;
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .panel-title span{font-size:11px;opacity:0.7;}
+
+    #playerList{
+      list-style:none;display:flex;flex-direction:column;gap:6px;
+      max-height:70vh;overflow-y:auto;padding-right:4px;font-size:13px;
+    }
+    .player-item{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:8px 9px;border-radius:10px;
+      background:rgba(15,23,42,0.9);
+      cursor:pointer;border:1px solid transparent;
+      transition:all .15s ease-out;
+    }
+    .player-item:hover{
+      background:rgba(30,64,175,0.45);
+      border-color:rgba(59,130,246,0.7);
+      transform:translateY(-1px);
+    }
+    .player-item.active{
+      background:linear-gradient(135deg,#22c55e,#16a34a);
+      color:#022c22;
+      box-shadow:0 0 0 1px rgba(34,197,94,0.7);
+    }
+    .player-main{display:flex;flex-direction:column;gap:2px;}
+    .player-name{font-weight:600;}
+    .player-position{font-size:11px;opacity:0.8;text-transform:uppercase;}
+    .badge-small{
+      font-size:10px;padding:2px 6px;border-radius:999px;
+      border:1px solid rgba(148,163,184,0.7);white-space:nowrap;opacity:0.9;
+    }
+
+    .detail-header{display:flex;gap:12px;align-items:center;margin-bottom:10px;}
+    .avatar{
+      width:60px;height:60px;border-radius:16px;
+      background:radial-gradient(circle at 20% 20%,#4ade80,#22c55e,#16a34a);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:800;font-size:24px;color:#022c22;flex-shrink:0;overflow:hidden;
+    }
+    .avatar img{width:100%;height:100%;object-fit:cover;border-radius:16px;}
+    #avatarInitials{z-index:1;}
+    .detail-meta h2{font-size:17px;margin-bottom:4px;}
+    .meta-line{font-size:12px;opacity:0.8;}
+    .chip-row{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;}
+    .chip{
+      font-size:11px;padding:3px 8px;border-radius:999px;
+      border:1px solid rgba(55,65,81,0.9);background:rgba(31,41,55,0.9);
+    }
+    .metrics-grid{
+      margin-top:10px;
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:6px;font-size:11px;
+    }
+    @media(max-width:700px){.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    .metric-card{
+      padding:8px;border-radius:10px;
+      background:rgba(15,23,42,0.95);
+      border:1px solid rgba(51,65,85,0.95);
+    }
+    .metric-label{opacity:0.75;margin-bottom:3px;}
+    .metric-value{font-weight:600;font-size:13px;}
+    .metric-tag{font-size:10px;margin-top:3px;opacity:0.8;}
+    .metric-good{color:#4ade80;}
+    .metric-low{color:#f97373;}
+    .analysis-block{
+      margin-top:12px;padding-top:8px;
+      border-top:1px dashed rgba(148,163,184,0.4);font-size:12px;
+    }
+    .analysis-block h3{font-size:14px;margin-bottom:4px;}
+    .analysis-list{margin-left:16px;margin-top:4px;}
+    footer{margin-top:12px;font-size:11px;opacity:0.6;text-align:center;}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div>
+        <div class="logo">MJED <span>OCTI</span></div>
+        <div class="subheader">
+          MAGUSA TÜRK GÜCÜ – Futbol GPS Performans Analiz Platformu<br>
+          Analizci: <strong>Emcet Oktay</strong>
+        </div>
+      </div>
+      <div class="tag">
+        ■ Canlı Raporlama | GPS • Hız • Mesafe • Nabız
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- SOL: Oyuncu Listesi -->
+      <section class="panel">
+        <div class="panel-title">
+          <h2>Oyuncu Listesi</h2>
+          <span>Tıkla • Detay aç / tekrar tıklayınca kapanır</span>
+        </div>
+        <ul id="playerList"></ul>
+        <p id="noDataMsg" style="font-size:12px;opacity:0.7;margin-top:6px;">
+          Henüz oyuncu verisi yok. <strong>admin.html</strong> sayfasından oyuncu ekle.
+        </p>
+      </section>
+
+      <!-- SAĞ: Detay -->
+      <section class="panel">
+        <div class="panel-title">
+          <h2>Oyuncu Detayı &amp; Otomatik Analiz</h2>
+          <span>MJED OCTI • Expected Values karşılaştırma</span>
+        </div>
+
+        <div id="placeholder">
+          <p style="font-size:13px;opacity:0.8;">
+            Soldan bir oyuncu seçtiğinde, burada o oyuncunun GPS verileri
+            ve pozisyona göre otomatik yorumları göreceksin.
+          </p>
+        </div>
+
+        <div id="detailContent" style="display:none;">
+          <div class="detail-header">
+            <div class="avatar">
+              <img id="avatarImg" src="" alt="" style="display:none;">
+              <span id="avatarInitials"></span>
+            </div>
+            <div class="detail-meta">
+              <h2 id="detailName"></h2>
+              <div class="meta-line" id="detailPosition"></div>
+              <div class="chip-row">
+                <div class="chip">Magusa Türk Gücü</div>
+                <div class="chip" id="detailRole"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics-grid" id="metricsGrid"></div>
+
+          <div class="analysis-block">
+            <h3>Otomatik Yorum (GPS &amp; Mevki Eşleşmesi)</h3>
+            <p id="analysisSummary"></p>
+            <ul class="analysis-list" id="analysisList"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      MJED OCTI • Magusa Türk Gücü Performans Analiz Sistemi • Tasarım &amp; Analiz: Emcet Oktay
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "mjed_octi_players";
+
+    let players = [];
+    let teamAverages = null;
+    let activeIndex = null;
+
+    const positionProfiles = {
+      CB:{distance:[8500,10500],hsd:[350,600],role:"Stoper"},
+      RB:{distance:[9000,11500],hsd:[450,700],role:"Sağ Bek"},
+      LB:{distance:[9000,11500],hsd:[450,700],role:"Sol Bek"},
+      RW:{distance:[10000,12000],hsd:[550,800],role:"Sağ Kanat"},
+      LW:{distance:[10000,12000],hsd:[550,800],role:"Sol Kanat"},
+      ST:{distance:[8000,10000],hsd:[400,700],role:"Santrafor"},
+      A:{distance:[8000,10000],hsd:[400,700],role:"Hücum Oyuncusu"},
+      CM:{distance:[9500,11500],hsd:[450,750],role:"Merkez Orta Saha"}
+    };
+
+    const playerListEl = document.getElementById("playerList");
+    const noDataMsg = document.getElementById("noDataMsg");
+    const placeholderEl = document.getElementById("placeholder");
+    const detailContentEl = document.getElementById("detailContent");
+    const avatarImgEl = document.getElementById("avatarImg");
+    const avatarInitialsEl = document.getElementById("avatarInitials");
+    const detailNameEl = document.getElementById("detailName");
+    const detailPositionEl = document.getElementById("detailPosition");
+    const detailRoleEl = document.getElementById("detailRole");
+    const metricsGridEl = document.getElementById("metricsGrid");
+    const analysisSummaryEl = document.getElementById("analysisSummary");
+    const analysisListEl = document.getElementById("analysisList");
+
+    function loadPlayers(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }
+
+    function initialsFromName(name){
+      const parts = name.split(",");
+      if(parts.length===2){
+        return (parts[0].trim()[0] + parts[1].trim()[0]).toUpperCase();
+      }
+      return name.split(" ").map(p=>p[0]).join("").slice(0,2).toUpperCase();
+    }
+
+    function computeTeamAverages(){
+      const n = players.length || 1;
+      const sum = players.reduce((acc,p)=>{
+        acc.accelDecelEfforts += p.accelDecelEfforts || 0;
+        acc.distance += p.distance || 0;
+        acc.hsd += p.hsd || 0;
+        acc.mPerMin += p.mPerMin || 0;
+        acc.overallPct += p.overallPct || 0;
+        acc.maxHrPct += p.maxHrPct || 0;
+        return acc;
+      },{accelDecelEfforts:0,distance:0,hsd:0,mPerMin:0,overallPct:0,maxHrPct:0});
+      teamAverages = {
+        accelDecelEfforts: sum.accelDecelEfforts/n,
+        distance: sum.distance/n,
+        hsd: sum.hsd/n,
+        mPerMin: sum.mPerMin/n,
+        overallPct: sum.overallPct/n,
+        maxHrPct: sum.maxHrPct/n
+      };
+    }
+
+    function renderPlayerList(){
+      playerListEl.innerHTML = "";
+      players.forEach((p,index)=>{
+        const li = document.createElement("li");
+        li.className = "player-item";
+        li.dataset.index = index;
+
+        const main = document.createElement("div");
+        main.className = "player-main";
+        const name = document.createElement("div");
+        name.className = "player-name";
+        name.textContent = p.name;
+        const pos = document.createElement("div");
+        pos.className = "player-position";
+        const profile = positionProfiles[p.position] || {};
+        const roleText = p.role || profile.role || "";
+        pos.textContent = `${p.position} • ${roleText}`;
+        main.appendChild(name);
+        main.appendChild(pos);
+
+        const badge = document.createElement("div");
+        badge.className = "badge-small";
+        badge.textContent = `${p.accelDecelEfforts ?? "-"} A&D | ${p.distance ?? "-"} m`;
+
+        li.appendChild(main);
+        li.appendChild(badge);
+        li.addEventListener("click",()=>selectPlayer(index));
+
+        playerListEl.appendChild(li);
+      });
+
+      noDataMsg.style.display = players.length ? "none" : "block";
+    }
+
+    function clearActive(){
+      document.querySelectorAll(".player-item.active")
+        .forEach(el=>el.classList.remove("active"));
+    }
+
+    function selectPlayer(index){
+      if(activeIndex === index){
+        activeIndex = null;
+        clearActive();
+        placeholderEl.style.display = "";
+        detailContentEl.style.display = "none";
+        return;
+      }
+      activeIndex = index;
+      clearActive();
+      const items = document.querySelectorAll(".player-item");
+      if(items[index]) items[index].classList.add("active");
+      showPlayerDetail(players[index]);
+    }
+
+    function showPlayerDetail(p){
+      placeholderEl.style.display = "none";
+      detailContentEl.style.display = "block";
+
+      avatarImgEl.style.display = "none";
+      avatarInitialsEl.textContent = initialsFromName(p.name);
+
+      const profile = positionProfiles[p.position] || {};
+      const roleText = p.role || profile.role || "";
+
+      detailNameEl.textContent = p.name;
+      detailPositionEl.textContent = `Mevki: ${p.position} – ${roleText}`;
+      detailRoleEl.textContent = `GPS Raporu • ${p.position}`;
+
+      const metrics = [
+        {key:"accelDecelEfforts",label:"Accel & Decel Efforts",unit:"",avg:teamAverages.accelDecelEfforts},
+        {key:"accelPerMin",label:"Accel & Decel / dk",unit:"",avg:null},
+        {key:"hsd",label:"High Speed Distance (m)",unit:" m",avg:teamAverages.hsd},
+        {key:"hsdPerMin",label:"HSD / dk",unit:"",avg:null},
+        {key:"distance",label:"Toplam Mesafe (m)",unit:" m",avg:teamAverages.distance},
+        {key:"mPerMin",label:"m / dk",unit:"",avg:teamAverages.mPerMin},
+        {key:"overallPct",label:"Overall % (Load)",unit:" %",avg:teamAverages.overallPct},
+        {key:"velocity",label:"Velocity (m/dk)",unit:"",avg:null},
+        {key:"maxHrPct",label:"Max HR %",unit:" %",avg:teamAverages.maxHrPct},
+        {key:"maxHrBpm",label:"Max HR (bpm)",unit:" bpm",avg:null}
+      ];
+
+      metricsGridEl.innerHTML = "";
+      metrics.forEach(m=>{
+        const card = document.createElement("div");
+        card.className = "metric-card";
+        const lab = document.createElement("div");
+        lab.className = "metric-label";
+        lab.textContent = m.label;
+        const val = document.createElement("div");
+        val.className = "metric-value";
+        const raw = p[m.key];
+        val.textContent = (raw ?? "-") + (raw != null ? (m.unit || "") : "");
+        const tag = document.createElement("div");
+        tag.className = "metric-tag";
+
+        if(m.avg != null && raw != null){
+          const diff = raw - m.avg;
+          const ratio = diff / m.avg;
+          if(ratio > 0.1){
+            tag.textContent = "Takım ortalamasının ÜSTÜNDE";
+            val.classList.add("metric-good");
+          }else if(ratio < -0.1){
+            tag.textContent = "Takım ortalamasının ALTINDA";
+            val.classList.add("metric-low");
+          }else{
+            tag.textContent = "Takım ortalaması civarı";
+          }
+        }
+        card.appendChild(lab);
+        card.appendChild(val);
+        card.appendChild(tag);
+        metricsGridEl.appendChild(card);
+      });
+
+      buildAnalysis(p,profile);
+    }
+
+    function buildAnalysis(p,profile){
+      const notes = [];
+
+      if(profile.distance){
+        if(p.distance < profile.distance[0]){
+          notes.push(`Toplam mesafe, ${p.position} için beklenen aralığın altında.`);
+        }else if(p.distance > profile.distance[1]){
+          notes.push(`Toplam mesafe, ${p.position} için beklenenin üzerinde.`);
+        }else{
+          notes.push(`Toplam mesafe, ${p.position} profilini karşılıyor.`);
+        }
+      }
+
+      if(profile.hsd){
+        if(p.hsd < profile.hsd[0]){
+          notes.push(`High Speed Distance pozisyon profiline göre düşük.`);
+        }else if(p.hsd > profile.hsd[1]){
+          notes.push(`High Speed Distance pozisyon profiline göre oldukça yüksek.`);
+        }else{
+          notes.push(`High Speed Distance pozisyona uygun aralıkta.`);
+        }
+      }
+
+      if(teamAverages){
+        if(p.accelDecelEfforts >= teamAverages.accelDecelEfforts + 15){
+          notes.push("Accel & Decel sayısı takım ortalamasına göre yüksek; yoğun yön değişimi ve sprint aktivitesi var.");
+        }else if(p.accelDecelEfforts <= teamAverages.accelDecelEfforts - 15){
+          notes.push("Accel & Decel sayısı düşük; pres ve geçiş anlarında patlayıcı aksiyon sayısı artırılabilir.");
+        }
+      }
+
+      if(p.maxHrPct >= 95){
+        notes.push(`Max HR % çok yüksek (${p.maxHrPct}%), yüksek fizyolojik stres; toparlanma planlanmalı.`);
+      }else if(p.maxHrPct <= 80 && p.maxHrPct != null){
+        notes.push(`Max HR % görece düşük (${p.maxHrPct}%), maça tam yüklenmemiş olabilir.`);
+      }
+
+      const summary = `${p.name} için MJED OCTI değerlendirmesi; veriler ${p.position} pozisyon profili ve takım ortalamalarına göre analiz edildi.`;
+      analysisSummaryEl.textContent = summary;
+      analysisListEl.innerHTML = "";
+      notes.forEach(n=>{
+        const li = document.createElement("li");
+        li.textContent = n;
+        analysisListEl.appendChild(li);
+      });
+    }
+
+    // BAŞLAT
+    players = loadPlayers();
+    if(players.length){
+      computeTeamAverages();
+      renderPlayerList();
+    }else{
+      renderPlayerList();
+    }
+  </script>
+</body>
+</html>

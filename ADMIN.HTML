@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>MJED OCTI – Admin Panel</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:#020617;color:#e5e7eb;
+      padding:16px;
+    }
+    h1{font-size:22px;margin-bottom:8px;}
+    .sub{font-size:12px;opacity:0.75;margin-bottom:14px;}
+    .layout{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;}
+    @media(max-width:900px){.layout{grid-template-columns:1fr;}}
+    .panel{
+      background:#0b1120;
+      border-radius:14px;
+      padding:12px;
+      border:1px solid rgba(148,163,184,0.4);
+    }
+    .panel h2{font-size:15px;margin-bottom:8px;}
+    label{font-size:12px;display:block;margin-top:6px;margin-bottom:2px;}
+    input{
+      width:100%;
+      padding:4px 6px;
+      border-radius:6px;
+      border:1px solid #4b5563;
+      background:#020617;
+      color:#e5e7eb;
+      font-size:12px;
+    }
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    button{
+      margin-top:10px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:none;
+      cursor:pointer;
+      font-size:12px;
+      font-weight:600;
+    }
+    .btn-primary{background:#22c55e;color:#022c22;}
+    .btn-danger{background:#ef4444;color:#fee2e2;}
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:6px;
+      font-size:12px;
+    }
+    th,td{
+      border:1px solid #4b5563;
+      padding:4px 6px;
+      text-align:left;
+    }
+    th{background:#020617;}
+    td.actions{white-space:nowrap;}
+    a{color:#38bdf8;font-size:12px;}
+  </style>
+</head>
+<body>
+  <h1>MJED OCTI – Admin Panel</h1>
+  <div class="sub">
+    Oyuncu verilerini buradan gir → tarayıcının hafızasına kaydedilir.
+    <br>Raporu görmek için: <strong>index.html</strong> dosyasını aç.
+  </div>
+
+  <div class="layout">
+    <!-- FORM -->
+    <section class="panel">
+      <h2>Oyuncu Ekle / Düzenle</h2>
+      <input type="hidden" id="editId" />
+
+      <label>İsim</label>
+      <input id="name" placeholder="Duran, Nevzat" />
+
+      <div class="row2">
+        <div>
+          <label>Pozisyon (RW, CM, CB, ST...)</label>
+          <input id="position" placeholder="CM" />
+        </div>
+        <div>
+          <label>Rol (ör: Merkez Orta Saha)</label>
+          <input id="role" placeholder="Merkez Orta Saha" />
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>Accel &amp; Decel Efforts</label>
+          <input id="accelDecelEfforts" type="number" step="1" />
+        </div>
+        <div>
+          <label>Accel &amp; Decel / dk</label>
+          <input id="accelPerMin" type="number" step="0.01" />
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>High Speed Distance (m)</label>
+          <input id="hsd" type="number" step="1" />
+        </div>
+        <div>
+          <label>HSD / dk</label>
+          <input id="hsdPerMin" type="number" step="0.01" />
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>Toplam Mesafe (m)</label>
+          <input id="distance" type="number" step="1" />
+        </div>
+        <div>
+          <label>m / dk</label>
+          <input id="mPerMin" type="number" step="0.01" />
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>Overall % (Load)</label>
+          <input id="overallPct" type="number" step="0.01" />
+        </div>
+        <div>
+          <label>Velocity (m/dk)</label>
+          <input id="velocity" type="number" step="0.01" />
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>Max HR %</label>
+          <input id="maxHrPct" type="number" step="0.01" />
+        </div>
+        <div>
+          <label>Max HR (bpm)</label>
+          <input id="maxHrBpm" type="number" step="1" />
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="savePlayer()">Kaydet</button>
+      <button class="btn-danger" onclick="clearForm()">Formu Temizle</button>
+    </section>
+
+    <!-- LİSTE -->
+    <section class="panel">
+      <h2>Kayıtlı Oyuncular</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>İsim</th>
+            <th>Pozisyon</th>
+            <th>Mesafe (m)</th>
+            <th>Accel</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="playerTableBody"></tbody>
+      </table>
+      <p style="font-size:11px;opacity:0.7;margin-top:6px;">
+        Veriler tarayıcıya <strong>localStorage</strong> ile kaydedilir.  
+        Aynı bilgisayarda, aynı tarayıcıda kaldığın sürece silinmez.
+      </p>
+      <p style="font-size:11px;opacity:0.7;margin-top:4px;">
+        Rapor ekranı için: <a href="index.html" target="_blank">index.html’yi aç</a>.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "mjed_octi_players";
+
+    function loadPlayers(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }
+
+    function savePlayers(players){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+    }
+
+    function renderTable(){
+      const tbody = document.getElementById("playerTableBody");
+      const players = loadPlayers();
+      tbody.innerHTML = "";
+      players.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.name}</td>
+          <td>${p.position}</td>
+          <td>${p.distance ?? ""}</td>
+          <td>${p.accelDecelEfforts ?? ""}</td>
+          <td class="actions">
+            <button onclick="editPlayer('${p.id}')">Düzenle</button>
+            <button onclick="deletePlayer('${p.id}')">Sil</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function clearForm(){
+      document.getElementById("editId").value = "";
+      ["name","position","role","accelDecelEfforts","accelPerMin",
+       "hsd","hsdPerMin","distance","mPerMin","overallPct",
+       "velocity","maxHrPct","maxHrBpm"].forEach(id=>{
+        document.getElementById(id).value = "";
+      });
+    }
+
+    function savePlayer(){
+      const id = document.getElementById("editId").value || Date.now().toString();
+      const p = {
+        id,
+        name: document.getElementById("name").value.trim(),
+        position: document.getElementById("position").value.trim(),
+        role: document.getElementById("role").value.trim(),
+        accelDecelEfforts: Number(document.getElementById("accelDecelEfforts").value) || 0,
+        accelPerMin: Number(document.getElementById("accelPerMin").value) || 0,
+        hsd: Number(document.getElementById("hsd").value) || 0,
+        hsdPerMin: Number(document.getElementById("hsdPerMin").value) || 0,
+        distance: Number(document.getElementById("distance").value) || 0,
+        mPerMin: Number(document.getElementById("mPerMin").value) || 0,
+        overallPct: Number(document.getElementById("overallPct").value) || 0,
+        velocity: Number(document.getElementById("velocity").value) || 0,
+        maxHrPct: Number(document.getElementById("maxHrPct").value) || 0,
+        maxHrBpm: Number(document.getElementById("maxHrBpm").value) || 0
+      };
+
+      if(!p.name){
+        alert("İsim boş olamaz.");
+        return;
+      }
+
+      const players = loadPlayers();
+      const idx = players.findIndex(x => x.id === id);
+      if(idx === -1) players.push(p); else players[idx] = p;
+      savePlayers(players);
+      clearForm();
+      renderTable();
+    }
+
+    function editPlayer(id){
+      const players = loadPlayers();
+      const p = players.find(x => x.id === id);
+      if(!p) return;
+      document.getElementById("editId").value = p.id;
+      document.getElementById("name").value = p.name;
+      document.getElementById("position").value = p.position;
+      document.getElementById("role").value = p.role || "";
+      document.getElementById("accelDecelEfforts").value = p.accelDecelEfforts;
+      document.getElementById("accelPerMin").value = p.accelPerMin;
+      document.getElementById("hsd").value = p.hsd;
+      document.getElementById("hsdPerMin").value = p.hsdPerMin;
+      document.getElementById("distance").value = p.distance;
+      document.getElementById("mPerMin").value = p.mPerMin;
+      document.getElementById("overallPct").value = p.overallPct;
+      document.getElementById("velocity").value = p.velocity;
+      document.getElementById("maxHrPct").value = p.maxHrPct;
+      document.getElementById("maxHrBpm").value = p.maxHrBpm;
+    }
+
+    function deletePlayer(id){
+      if(!confirm("Bu oyuncuyu silmek istediğinden emin misin?")) return;
+      let players = loadPlayers();
+      players = players.filter(p => p.id !== id);
+      savePlayers(players);
+      renderTable();
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
